@@ -56,6 +56,13 @@ would let the extension detect itself as a native dark theme. Tiers 3 and 4 are
 therefore only used while the engine is off; tiers 1 and 2 are markup reads and
 stay available.
 
+Tier 3 has a second guard. `nightshift.css` declares `color-scheme: dark` on the
+marked root, so while `data-nightshift-active` is present the computed value can
+be the extension's own declaration rather than the page's. Dark Reader's sheet
+can also outlive the engine's "on" state for a frame. Tier 3 therefore returns no
+verdict at all on a marked document; the engine-off gate alone was not enough,
+and reading its own marker back confirmed a native-dark page to itself.
+
 Consequence: a site that switches to its own dark theme *while Nightshift is
 already applied* is recognised only through a markup or registry signal. Sites
 that signal their theme with a class, attribute or `color-scheme` declaration —
@@ -75,9 +82,13 @@ verdict is treated as provisional:
 
 Root and body attributes are observed unfiltered because site theme markers use
 arbitrary attribute names; the settle timer (400 ms, reset per burst) keeps that
-from costing an assessment per mutation. `head` is observed separately for
-late-added `color-scheme` declarations, and `popstate`/`hashchange` re-check
-single-page-app routes.
+from costing an assessment per mutation. The two attributes Nightshift writes
+itself (`data-nightshift-active`, `data-nightshift-google-docs`) are skipped in
+the callback. Otherwise every styling pass would wake the observer, schedule
+another assessment 400 ms later, and rewrite the attribute — a self-sustaining
+loop that also let the extension confirm its own styling as site evidence.
+`head` is observed separately for late-added `color-scheme` declarations, and
+`popstate`/`hashchange` re-check single-page-app routes.
 
 ## Rollback
 
