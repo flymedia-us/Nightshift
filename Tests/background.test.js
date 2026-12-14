@@ -36,9 +36,9 @@ test("theme requests reject non-web URLs, non-CSS responses, and failed requests
         calls++;
         return new Response("<html>private document</html>", { headers: { "Content-Type": "text/html" } });
     } });
-    assert.match((await harness.loadStylesheet("file:///etc/hosts")).error, /Unsupported/);
+    assert.match((await harness.loadStylesheet("file:///etc/hosts")).error, /不支持/);
     assert.equal(calls, 0);
-    assert.match((await harness.loadStylesheet("https://example.com/")).error, /not a CSS/);
+    assert.match((await harness.loadStylesheet("https://example.com/")).error, /不是 CSS/);
     const offline = createHarness({ fetchStylesheet: async () => { throw new Error("offline"); } });
     assert.equal((await offline.loadStylesheet("https://example.com/theme.css")).error, "offline");
 });

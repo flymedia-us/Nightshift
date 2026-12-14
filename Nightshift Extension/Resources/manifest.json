@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Nightshift",
-  "description": "Choose when websites use a dark appearance.",
+  "name": "Nightshift 深色模式",
+  "description": "选择网站何时使用深色外观，并自动识别站点自带的深色主题。",
   "version": "1.0.20",
   "icons": {
     "48": "icon-48.png",
@@ -12,7 +12,7 @@
     "512": "icon-512.png"
   },
   "action": {
-    "default_title": "Nightshift",
+    "default_title": "Nightshift 深色模式",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "toolbar-16.png",
