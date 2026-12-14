@@ -54,7 +54,9 @@ test("concurrent same-profile tabs preserve every exclusion and the global mode"
     assert.equal(harness.cache.disabledSites.length, 40);
     assert.deepEqual(harness.cache.autoDisabledSites, ["detected.example"]);
     assert.equal(harness.cache.globalMode, "system");
-    assert.deepEqual(Object.keys(harness.cache).sort(), Object.keys(policy.DEFAULT_SETTINGS).filter((key) => key !== "enabledSites").sort());
+    // Only keys that actually changed are written; unchanged defaults such as
+    // nativeDetection stay absent so upgrades never rewrite a user profile.
+    assert.deepEqual(Object.keys(harness.cache).sort(), ["autoDisabledSites", "disabledSites", "globalMode"]);
 });
 
 test("saved Safari storage survives a background-worker restart without native services", async () => {

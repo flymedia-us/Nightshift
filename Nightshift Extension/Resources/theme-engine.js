@@ -44,5 +44,10 @@
             if (active) engine.enable(theme, fixes);
             else engine.disable();
         },
+        // The detector must not read live computed colors while the engine is
+        // applied: its own rules would answer for the page.
+        isActive() {
+            return engine.isEnabled() === true;
+        },
     };
 }());

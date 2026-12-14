@@ -12,16 +12,20 @@ const settingsStoreSource = fs.readFileSync(path.join(resourceDirectory, "settin
 const contentSource = fs.readFileSync(path.join(resourceDirectory, "content.js"), "utf8");
 const knownDarkSites = require(path.join(resourceDirectory, "known-dark-sites.js"));
 const manualDarkSites = require(path.join(resourceDirectory, "manual-dark-sites.js"));
+const themeDetector = require(path.join(resourceDirectory, "theme-detector.js"));
 
-function createHarness({ host = "example.com", systemIsDark = false, storedSettings = {}, tabURL = "" } = {}) {
+function createHarness({ host = "example.com", systemIsDark = false, storedSettings = {}, tabURL = "", rootClassName = "", metaColorScheme = null } = {}) {
     const attributes = new Set();
     let systemListener;
     let storageListener;
+    let engineActive = false;
     const pageListeners = new Map();
     const savedSettings = [];
     const themeStates = [];
 
     const root = {
+        className: rootClassName,
+        getAttribute: () => null,
         toggleAttribute(name, force) {
             if (force) {
                 attributes.add(name);
@@ -56,10 +60,25 @@ function createHarness({ host = "example.com", systemIsDark = false, storedSetti
         URL,
         browser,
         console,
-        document: { documentElement: root, readyState: "complete" },
+        setTimeout,
+        clearTimeout,
+        document: {
+            documentElement: root,
+            readyState: "complete",
+            querySelector: (selector) => selector === 'meta[name="color-scheme"]' && metaColorScheme !== null
+                ? { content: metaColorScheme }
+                : null,
+        },
         NightshiftKnownDarkSites: knownDarkSites,
         NightshiftManualDarkSites: manualDarkSites,
-        NightshiftThemeEngine: { setActive(active) { themeStates.push(active); } },
+        NightshiftThemeDetector: themeDetector,
+        NightshiftThemeEngine: {
+            setActive(active) {
+                engineActive = active;
+                themeStates.push(active);
+            },
+            isActive: () => engineActive,
+        },
         window: {
             location: { host },
             matchMedia: () => mediaQuery,
@@ -211,4 +230,37 @@ test("clearing a legacy registry cache preserves other hosts and manual exclusio
     await harness.settle();
     assert.deepEqual(harness.savedSettings.at(-1).disabledSites, ["manual.example"]);
     assert.deepEqual(harness.savedSettings.at(-1).autoDisabledSites, ["docs.google.com", "photopea.com"]);
+});
+
+test("a page that declares its own dark theme is left alone", async () => {
+    const harness = createHarness({ rootClassName: "theme-dark", storedSettings: { globalMode: "dark" } });
+    await harness.settle();
+    assert.equal(harness.isActive(), false);
+    assert.deepEqual(harness.savedSettings.at(-1).autoDisabledSites, ["example.com"]);
+});
+
+test("a dark color-scheme declaration is enough to respect the site theme", async () => {
+    const harness = createHarness({ metaColorScheme: "dark", storedSettings: { globalMode: "dark" } });
+    await harness.settle();
+    assert.equal(harness.isActive(), false);
+});
+
+test("native detection can be switched off to restore the previous behaviour", async () => {
+    const harness = createHarness({ rootClassName: "theme-dark", storedSettings: { globalMode: "dark", nativeDetection: false } });
+    await harness.settle();
+    assert.equal(harness.isActive(), true);
+});
+
+test("a light page still receives the dynamic theme", async () => {
+    const harness = createHarness({ storedSettings: { globalMode: "dark" } });
+    await harness.settle();
+    assert.equal(harness.isActive(), true);
+    assert.equal(harness.savedSettings.length, 0);
+});
+
+test("an explicitly enabled site overrides its own dark theme", async () => {
+    const harness = createHarness({ rootClassName: "theme-dark", storedSettings: { globalMode: "dark", enabledSites: ["example.com"] } });
+    await harness.settle();
+    assert.equal(harness.isActive(), true);
+    assert.equal(harness.savedSettings.length, 0);
 });

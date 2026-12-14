@@ -133,7 +133,7 @@ test("popup saves a new global mode", async () => {
     await harness.settle();
 
     assert.deepEqual(harness.savedSettings.at(-1), {
-        globalMode: "dark", disabledSites: [], autoDisabledSites: [], enabledSites: [],
+        globalMode: "dark", disabledSites: [], autoDisabledSites: [], enabledSites: [], nativeDetection: true,
     });
     assert.equal(harness.status.textContent, "Saved");
 });

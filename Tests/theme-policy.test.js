@@ -10,12 +10,14 @@ test("normalizes invalid settings to System with no disabled sites", () => {
         disabledSites: [],
         autoDisabledSites: [],
         enabledSites: [],
+        nativeDetection: true,
     });
     assert.deepEqual(policy.normalizeSettings(null), {
         globalMode: "system",
         disabledSites: [],
         autoDisabledSites: [],
         enabledSites: [],
+        nativeDetection: true,
     });
 });
 
@@ -74,7 +76,18 @@ test("removing an excluded registry site persists an explicit override", () => {
     assert.deepEqual(next.enabledSites, ["github.com"]);
 });
 
+test("native theme detection defaults on and stays switchable", () => {
+    assert.equal(policy.normalizeSettings({}).nativeDetection, true);
+    assert.equal(policy.normalizeSettings({ nativeDetection: false }).nativeDetection, false);
+    assert.equal(policy.normalizeSettings({ nativeDetection: "yes" }).nativeDetection, true);
+
+    const off = policy.applyChange({ globalMode: "dark" }, { type: "setNativeDetection", enabled: false });
+    assert.equal(off.nativeDetection, false);
+    assert.equal(off.globalMode, "dark");
+    assert.equal(policy.applyChange(off, { type: "setNativeDetection", enabled: true }).nativeDetection, true);
+});
+
 test("restoring automatic rules removes only the selected enabled override", () => {
     const next = policy.applyChange({ disabledSites: ["manual.org"], enabledSites: ["youtube.com", "github.com"], autoDisabledSites: ["detected.org"] }, { type: "resetSiteOverride", host: "youtube.com" });
-    assert.deepEqual(next, { globalMode: "system", disabledSites: ["manual.org"], enabledSites: ["github.com"], autoDisabledSites: ["detected.org"] });
+    assert.deepEqual(next, { globalMode: "system", disabledSites: ["manual.org"], enabledSites: ["github.com"], autoDisabledSites: ["detected.org"], nativeDetection: true });
 });
