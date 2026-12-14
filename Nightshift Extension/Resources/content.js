@@ -1,6 +1,19 @@
 (function () {
     "use strict";
 
+    // Safari runs this file once per registered copy of the extension, so an
+    // install that exists both in /Applications and as a build product starts
+    // two instances in the same document. Each keeps its own settings snapshot,
+    // so they can disagree about the site and toggle the active marker against
+    // each other, which strobes the page. The first instance owns the document.
+    // The flag is a property of this content world, which is created per
+    // document, so a navigation always begins with a fresh owner and a copy that
+    // leaves early can never strand a page.
+    if (globalThis.NightshiftContentOwnsDocument === true) {
+        return;
+    }
+    globalThis.NightshiftContentOwnsDocument = true;
+
     const extensionAPI = globalThis.browser ?? globalThis.chrome;
     const policy = globalThis.NightshiftThemePolicy;
     const settingsStore = globalThis.NightshiftSettingsStore;
@@ -10,6 +23,10 @@
     const detector = globalThis.NightshiftThemeDetector;
     const systemAppearance = window.matchMedia("(prefers-color-scheme: dark)");
     const GOOGLE_DOCS_HOST = "docs.google.com";
+    // Markers Nightshift writes on the root while it applies its theme.
+    const ACTIVE_ATTRIBUTE = "data-nightshift-active";
+    const GOOGLE_DOCS_ATTRIBUTE = "data-nightshift-google-docs";
+    const OWN_ATTRIBUTES = Object.freeze([ACTIVE_ATTRIBUTE, GOOGLE_DOCS_ATTRIBUTE]);
     // Sites commonly apply their saved theme one frame after first paint. Let a
     // burst of mutations settle before deciding, so the engine cannot flash on
     // and off while the page is still declaring itself.
@@ -131,7 +148,7 @@
 
         // Scope the Docs/Sheets canvas contrast fix to this exact host. Other
         // media and background images retain the dynamic engine's preservation.
-        root.toggleAttribute("data-nightshift-google-docs", isGoogleDocsHost());
+        root.toggleAttribute(GOOGLE_DOCS_ATTRIBUTE, isGoogleDocsHost());
         let parentExcluded = policy.isSiteDisabled(settings, tabHost);
         if (tabHost && tabHost !== GOOGLE_DOCS_HOST && !settings.enabledSites.includes(tabHost)) {
             try {
@@ -141,7 +158,7 @@
         }
         const active = !(tabHost !== policy.normalizeHost(window.location.host) && parentExcluded) &&
             policy.shouldApply(effectiveSettings(), window.location.host, systemAppearance.matches);
-        root.toggleAttribute("data-nightshift-active", active);
+        root.toggleAttribute(ACTIVE_ATTRIBUTE, active);
         themeEngine.setActive(active);
     }
 
@@ -236,29 +253,42 @@
 
     // Page-level theme markers use site-specific attribute names (YouTube's
     // <html dark>, for example), so root and body attributes are observed
-    // unfiltered. The settle timer keeps that from costing an assessment per
-    // mutation; head is watched separately for color-scheme declarations.
+    // unfiltered except for Nightshift's own markers: writing those back into
+    // scheduleAppearanceCheck() would make every application queue the next
+    // one, and a duplicated instance could keep that cycle running forever.
+    // The settle timer keeps the remaining traffic from costing an assessment
+    // per mutation; head is watched separately for color-scheme declarations.
     // document_start runs before <body> and <head> exist, so targets are
     // attached whenever they appear. Observing only at startup would miss a
     // theme marker that a single-page app adds to <body> after load.
+    function reportsPageEvidence(records) {
+        return records.some((record) => !OWN_ATTRIBUTES.includes(record.attributeName));
+    }
+
     function observeThemeTargets() {
         if (typeof MutationObserver !== "function") {
             return;
         }
         const targets = [
-            { element: document.documentElement, options: { attributes: true } },
-            { element: document.body, options: { attributes: true } },
+            { element: document.documentElement, options: { attributes: true }, skipOwnWrites: true },
+            { element: document.body, options: { attributes: true }, skipOwnWrites: true },
             {
                 element: document.head,
                 options: { childList: true, subtree: true, attributes: true, attributeFilter: ["content"] },
+                skipOwnWrites: false,
             },
         ];
-        for (const { element, options } of targets) {
+        for (const { element, options, skipOwnWrites } of targets) {
             if (!element || observedThemeTargets.has(element)) {
                 continue;
             }
             observedThemeTargets.add(element);
-            new MutationObserver(scheduleAppearanceCheck).observe(element, options);
+            const callback = skipOwnWrites
+                ? (records) => {
+                    if (reportsPageEvidence(records)) scheduleAppearanceCheck();
+                }
+                : scheduleAppearanceCheck;
+            new MutationObserver(callback).observe(element, options);
         }
     }
 

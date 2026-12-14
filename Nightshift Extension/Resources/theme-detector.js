@@ -31,7 +31,8 @@
     const MEDIA_TAGS = Object.freeze(["IMG", "PICTURE", "VIDEO", "CANVAS", "SVG", "IFRAME", "OBJECT", "EMBED"]);
     // Nightshift and Dark Reader own these nodes; sampling them would let the
     // extension's own dark styling masquerade as a native dark theme.
-    const EXTENSION_OWNED = '[class*="darkreader"], style[class*="darkreader"], [data-nightshift-active]';
+    const ACTIVE_ATTRIBUTE = "data-nightshift-active";
+    const EXTENSION_OWNED = `[class*="darkreader"], style[class*="darkreader"], [${ACTIVE_ATTRIBUTE}]`;
 
     const DARK_SURFACE_LUMINANCE = 0.18;
     const LIGHT_SURFACE_LUMINANCE = 0.5;
@@ -159,6 +160,10 @@
         if (typeof window?.getComputedStyle !== "function") return null;
         const root = context.document?.documentElement;
         if (!root) return null;
+        // Nightshift's own stylesheet declares `color-scheme: dark` on the
+        // marked root, so on a marked document the computed value can be the
+        // extension's declaration instead of the page's.
+        if (typeof root.getAttribute === "function" && root.getAttribute(ACTIVE_ATTRIBUTE) !== null) return null;
         const style = window.getComputedStyle(root);
         const scheme = String(style?.colorScheme ?? "").toLowerCase().trim();
         if (scheme === "") return null;

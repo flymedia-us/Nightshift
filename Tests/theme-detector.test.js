@@ -107,6 +107,24 @@ test("color-scheme style is only trusted while the engine is off", () => {
     assert.equal(on.confidence, "none");
 });
 
+test("the marker Nightshift writes cannot be read back as the page's own declaration", () => {
+    // nightshift.css sets `color-scheme: dark` on the marked root. With the
+    // marker present that computed value may be Nightshift's, so it must not
+    // testify that the page is natively dark.
+    const marked = detector.assess({
+        ...page({ colorSchemeStyle: "dark", htmlAttributes: { "data-nightshift-active": "" } }),
+        location: {},
+        engineActive: false,
+    });
+    assert.equal(marked.nativeDark, false);
+    assert.notEqual(marked.decidedBy, "style:color-scheme=dark");
+
+    // The same declaration without the marker is genuine site evidence.
+    const unmarked = detector.assess({ ...page({ colorSchemeStyle: "dark" }), location: {}, engineActive: false });
+    assert.equal(unmarked.nativeDark, true);
+    assert.equal(unmarked.decidedBy, "style:color-scheme=dark");
+});
+
 test("a fully dark viewport suppresses the engine when nothing else declares a theme", () => {
     const samples = Array.from({ length: 9 }, (_, index) => element({
         className: `panel-${index}`,
