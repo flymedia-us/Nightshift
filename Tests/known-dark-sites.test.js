@@ -63,11 +63,18 @@ test("GitHub and every developer-maintained host ship in both generated registri
     }
 });
 
-test("personal MacBook public exclusions ship in the master list with no IPs or local hosts", () => {
-    for (const host of ["4khdhub.one", "acermovies.fun", "app.clickup.com", "beta.keeweb.info", "bsky.app", "calendar.google.com", "chatgpt.com", "console.tailscale.com", "cornellseven.com", "en.wikipedia.org", "fmhy.net", "grok.com", "grokipedia.com", "instapaper.com", "photos.google.com", "robinhood.com", "tasks.google.com", "teams.cloud.microsoft", "vault.bitwarden.com", "www.facebook.com", "www.instagram.com", "www.samfriedman.art"]) {
+test("curated Nightshift master list ships public hosts without redundant or removed entries", () => {
+    for (const host of ["app.clickup.com", "beta.keeweb.info", "bsky.app", "calendar.google.com", "chatgpt.com", "console.tailscale.com", "drive.google.com", "facebook.com", "flymedia.us", "github.com", "grok.com", "grokipedia.com", "instagram.com", "instapaper.com", "macrumors.com", "photos.google.com", "robinhood.com", "tasks.google.com", "teams.cloud.microsoft", "vault.bitwarden.com", "x.com"]) {
         assert.ok(manualDarkSites.PATTERNS.includes(host), host);
         assert.equal(manualDarkSites.matches(new URL(`https://${host}/`)), true);
     }
+    assert.equal(manualDarkSites.matches(new URL("https://www.instagram.com/")), true);
+    assert.equal(manualDarkSites.matches(new URL("https://www.facebook.com/")), true);
+    for (const removed of ["4khdhub.one", "acermovies.fun", "cornellseven.com", "en.wikipedia.org", "fmhy.net", "www.facebook.com", "www.instagram.com", "www.samfriedman.art"]) {
+        assert.equal(manualDarkSites.PATTERNS.includes(removed), false, removed);
+    }
+    assert.equal(knownSites.hasKnownDarkAppearance({ hostname: "en.wikipedia.org", pathname: "/wiki/Dark_mode" }, createDocument()), false);
+    assert.equal(knownSites.hasKnownDarkAppearance({ hostname: "en.wikipedia.org", pathname: "/wiki/Dark_mode" }, createDocument(["html.skin-theme-clientpref-night"])), true);
     const { publicHost } = require("../Nightshift Extension/Resources/exclusion-export.js");
     assert.ok(manualDarkSites.PATTERNS.every((host) => publicHost(host) === host));
     assert.equal(manualDarkSites.matches("192.168.50.249:8000"), false);

@@ -134,8 +134,8 @@ test('settings separate all four layers, export only public manual sites, and ha
   await expect(page.getByRole('textbox', { name: 'Public manual exclusions' })).toBeFocused();
   await expect(page.getByRole('status')).toHaveText('Select and copy the public exclusions above.');
   await page.locator('#nightshift-registry summary').click();
-  await page.getByRole('searchbox', { name: 'Search Nightshift list' }).fill('samfriedman');
-  await expect(page.locator('#nightshift-sites .site-name')).toHaveText(['www.samfriedman.art']);
+  await page.getByRole('searchbox', { name: 'Search Nightshift list' }).fill('chatgpt');
+  await expect(page.locator('#nightshift-sites .site-name')).toHaveText(['chatgpt.com']);
   await page.locator('#dark-reader-registry summary').click();
   await page.getByRole('searchbox', { name: 'Search Dark Reader list' }).fill('photopea');
   await expect(page.locator('#dark-reader-sites .site-name')).toHaveText(['photopea.com']);
