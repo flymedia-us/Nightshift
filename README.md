@@ -1,5 +1,16 @@
 # Nightshift
 
+## 简介
+
+Nightshift 是 macOS Safari 的深色模式扩展。本仓库是原版 [unmade/Nightshift](https://github.com/unmade/Nightshift) 的现代化分支，保留 MIT 许可证与提交历史。相对原版修复的问题：
+
+- 整页反色改为保留图片像素的动态换肤：照片与渐变背景不再被翻转
+- 修复 Google 文档与表格的文字、单元格对比度
+- 新增站点自带深色主题的自动识别，包含页面加载后才切换主题的情况
+- 排除名单拆成四类来源，每个 Safari 描述文件独立保存设置
+- 修复百度首页搜索框的白色外框与黑白高频闪烁
+- 扩展、原生 App 与辅助脚本全量简体中文化
+
 Nightshift is a completely free, open-source Safari Web Extension for macOS that gives websites a dark appearance. There are no ads, accounts, subscriptions, trials, or in-app purchases. This Fly Media edition modernizes the original [unmade/Nightshift](https://github.com/unmade/Nightshift) project while retaining its MIT license and commit history.
 
 - Product page: <https://apps.flymedia.us/nightshift/>
