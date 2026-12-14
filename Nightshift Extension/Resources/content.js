@@ -31,6 +31,9 @@
     let unpersistedExclusion = null;
     let assessment = null;
     let assessmentDirty = true;
+    // Declared before the first applyTheme() call, which already tries to
+    // attach observers while <body> may not exist yet.
+    const observedThemeTargets = new WeakSet();
     const stabilizer = typeof detector?.createStabilizer === "function"
         ? detector.createStabilizer({ requiredAgreements: 2 })
         : null;
@@ -118,6 +121,9 @@
     }
 
     function applyTheme() {
+        // <body> arrives after document_start on most pages; pick it up before
+        // deciding so later theme markers on it are observed too.
+        observeThemeTargets();
         const root = document.documentElement;
         if (!root) {
             return;
@@ -232,23 +238,32 @@
     // <html dark>, for example), so root and body attributes are observed
     // unfiltered. The settle timer keeps that from costing an assessment per
     // mutation; head is watched separately for color-scheme declarations.
-    if (typeof MutationObserver === "function") {
-        if (document.documentElement) {
-            new MutationObserver(scheduleAppearanceCheck).observe(document.documentElement, { attributes: true });
+    // document_start runs before <body> and <head> exist, so targets are
+    // attached whenever they appear. Observing only at startup would miss a
+    // theme marker that a single-page app adds to <body> after load.
+    function observeThemeTargets() {
+        if (typeof MutationObserver !== "function") {
+            return;
         }
-        if (document.body) {
-            new MutationObserver(scheduleAppearanceCheck).observe(document.body, { attributes: true });
-        }
-        // A page can add or replace its color-scheme declaration after load.
-        if (document.head) {
-            new MutationObserver(scheduleAppearanceCheck).observe(document.head, {
-                childList: true,
-                subtree: true,
-                attributes: true,
-                attributeFilter: ["content"],
-            });
+        const targets = [
+            { element: document.documentElement, options: { attributes: true } },
+            { element: document.body, options: { attributes: true } },
+            {
+                element: document.head,
+                options: { childList: true, subtree: true, attributes: true, attributeFilter: ["content"] },
+            },
+        ];
+        for (const { element, options } of targets) {
+            if (!element || observedThemeTargets.has(element)) {
+                continue;
+            }
+            observedThemeTargets.add(element);
+            new MutationObserver(scheduleAppearanceCheck).observe(element, options);
         }
     }
+
+    observeThemeTargets();
+    window.addEventListener("DOMContentLoaded", observeThemeTargets, { once: true });
 
     // Route changes inside a single-page app do not always mutate attributes on
     // the root, but they do replace the visible theme.

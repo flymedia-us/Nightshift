@@ -14,8 +14,16 @@ const knownDarkSites = require(path.join(resourceDirectory, "known-dark-sites.js
 const manualDarkSites = require(path.join(resourceDirectory, "manual-dark-sites.js"));
 const themeDetector = require(path.join(resourceDirectory, "theme-detector.js"));
 
-function createHarness({ host = "example.com", systemIsDark = false, storedSettings = {}, tabURL = "", rootClassName = "", metaColorScheme = null } = {}) {
+function createHarness({ host = "example.com", systemIsDark = false, storedSettings = {}, tabURL = "", rootClassName = "", bodyClassName = "", metaColorScheme = null } = {}) {
     const attributes = new Set();
+    // Observed targets stand in for the real MutationObserver: the content
+    // script attaches one per document target, and tests drive them directly.
+    const observers = [];
+    class MutationObserverStub {
+        constructor(callback) { this.callback = callback; }
+        observe(target, options) { observers.push({ target, options, callback: this.callback }); }
+        disconnect() {}
+    }
     let systemListener;
     let storageListener;
     let engineActive = false;
@@ -33,6 +41,12 @@ function createHarness({ host = "example.com", systemIsDark = false, storedSetti
                 attributes.delete(name);
             }
         },
+    };
+
+    const body = {
+        className: bodyClassName,
+        parentElement: root,
+        getAttribute: () => null,
     };
 
     const mediaQuery = {
@@ -62,8 +76,10 @@ function createHarness({ host = "example.com", systemIsDark = false, storedSetti
         console,
         setTimeout,
         clearTimeout,
+        MutationObserver: MutationObserverStub,
         document: {
             documentElement: root,
+            body,
             readyState: "complete",
             querySelector: (selector) => selector === 'meta[name="color-scheme"]' && metaColorScheme !== null
                 ? { content: metaColorScheme }
@@ -109,6 +125,15 @@ function createHarness({ host = "example.com", systemIsDark = false, storedSetti
         },
         savedSettings,
         themeStates,
+        body,
+        bodyClassName: (value) => { body.className = value; },
+        observers,
+        // Fire the observers watching a target, as a real mutation would.
+        mutate(target) {
+            for (const observer of observers.filter((entry) => entry.target === target)) {
+                observer.callback([{ target, type: "attributes" }], observer);
+            }
+        },
     };
 }
 
@@ -263,4 +288,23 @@ test("an explicitly enabled site overrides its own dark theme", async () => {
     await harness.settle();
     assert.equal(harness.isActive(), true);
     assert.equal(harness.savedSettings.length, 0);
+});
+
+test("observers are attached without a body at document_start", () => {
+    // Regression: the first applyTheme() runs before <body> exists. Touching the
+    // observer bookkeeping too early used to throw and disable the whole script.
+    const harness = createHarness({ storedSettings: { globalMode: "dark" } });
+    assert.ok(harness.observers.length >= 1);
+    assert.ok(harness.observers.every((entry) => entry.target));
+});
+
+test("a theme marker added to the body after load stops the engine", async () => {
+    const harness = createHarness({ storedSettings: { globalMode: "dark" } });
+    await harness.settle();
+    assert.equal(harness.isActive(), true);
+
+    harness.bodyClassName("dark");
+    harness.mutate(harness.body);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    assert.equal(harness.isActive(), false);
 });
