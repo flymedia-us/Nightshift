@@ -94,3 +94,42 @@ they did before, so an upgrade can never lose an existing automatic exclusion.
   P0 requirement and are covered by `Tests/smoke/image-preservation.spec.js`.
 - Contrast repair, OKLab palette mapping and stylesheet transport hardening are
   not part of this layer.
+
+## Real-device verification
+
+Run against Safari 27.3 on macOS 26.7.4, signed with an Apple Development
+certificate (a personal team is enough). The extension only reaches Safari when
+the containing app carries a Team ID: an ad-hoc signature registers in
+`pluginkit` but never appears in Safari's extension list, and neither the
+"Allow unsigned extensions" switch nor a self-signed certificate changes that.
+
+Test pages live outside the repository so they can be replayed without touching
+the product build. With the system in Dark mode and `globalMode` at its default
+(`system`):
+
+| Page | Engine | Settled surface |
+| --- | --- | --- |
+| Plain light page | on | engine dark background |
+| `html.dark` | off | the site's own `#0f1115` |
+| `meta color-scheme=dark` | off | the site's own `#14161a` |
+| `data-theme="dark"` | off | the site's own `#101318` |
+| `<body class="dark">` | off | the site's own `#0d0f12` |
+| Light page with a dark header band | on | engine dark background |
+| Page that switches to dark 1.2 s after load | on → off | the site's own `#0e1014` |
+
+The last row is the one that failed the first time: Safari attaches content
+scripts at `document_start`, when `<body>` does not exist yet, so the body
+observer was never installed and the engine kept recoloring a page that had
+already switched itself to dark. Observers are now attached whenever a target
+appears. The same run confirmed that `autoDisabledSites` persists in Safari's
+extension storage (`["127.0.0.1:8765"]` after the dark fixtures).
+
+Two operational notes for anyone repeating this:
+
+- Each build registers its product in LaunchServices. If the app also lives in
+  `/Applications`, Safari lists the extension twice and the stale copy can be
+  the one that runs, which makes the engine appear to fight itself. Run
+  `lsregister -u` on the build product after installing.
+- Content scripts stay blocked until website access is granted. Safari shows it
+  as a toolbar button whose help text is "Extension wants to access more
+  websites"; approving it writes `*://*/*` to `GrantedPermissionOrigins`.
