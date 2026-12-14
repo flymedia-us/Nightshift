@@ -16,3 +16,26 @@ html[data-nightshift-active] {
         filter: invert(1) hue-rotate(180deg) contrast(0.74) !important;
     }
 }
+
+/* Baidu's home AI search box paints its frame with a solid white
+   linear-gradient. The image-preserving engine leaves background-image
+   gradients untouched, which left a white ring around the recolored input.
+   Recolor that synthetic gradient to the dark surface and keep the colored
+   border gradient so the box matches the rest of the page. */
+@media screen {
+    /* Baidu's own scripts re-declare the page theme while it paints, so the
+       extension's active marker can drop out for a frame. The engine marker is
+       written only while the engine is applied, so either one may anchor this
+       rule; without that the box alternated white/black several times a second. */
+    html[data-nightshift-active] #chat-input-main .chat-input-wrapper,
+    html[data-darkreader-scheme="dark"] #chat-input-main .chat-input-wrapper {
+        background-image: linear-gradient(#202124, #202124) !important;
+    }
+
+    html[data-nightshift-active] #chat-input-main .chat-input-wrapper-border,
+    html[data-darkreader-scheme="dark"] #chat-input-main .chat-input-wrapper-border {
+        background-image:
+            linear-gradient(#202124, #202124),
+            linear-gradient(160deg, #3377fe, #4c6fff, #8370ff, #ba59ff) !important;
+    }
+}
