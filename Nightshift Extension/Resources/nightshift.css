@@ -39,3 +39,17 @@ html[data-nightshift-active] {
             linear-gradient(160deg, #3377fe, #4c6fff, #8370ff, #ba59ff) !important;
     }
 }
+
+/* Bilibili's comment controls (sort tabs and the "点击查看" buttons that expand
+   folded replies) are bili-text-button elements. Their shadow button paints
+   ::before with background-color: var(--_container-color); the component leaves
+   that property unset, so the layer is transparent. Dark Reader rewrites the
+   declaration as var(--darkreader-bg--_container-color, ...#202124) and the
+   opaque fallback then covers the label, hiding "点击查看". Anchor Dark
+   Reader's variable on the comment host, which inherits through its shadow
+   trees, so the fallback never paints. */
+@media screen {
+    html[data-nightshift-active] bili-comments {
+        --darkreader-bg--_container-color: transparent !important;
+    }
+}
