@@ -14,7 +14,7 @@ const knownDarkSites = require(path.join(resourceDirectory, "known-dark-sites.js
 const manualDarkSites = require(path.join(resourceDirectory, "manual-dark-sites.js"));
 const themeDetector = require(path.join(resourceDirectory, "theme-detector.js"));
 
-function createHarness({ host = "example.com", systemIsDark = false, storedSettings = {}, tabURL = "", rootClassName = "", bodyClassName = "", metaColorScheme = null } = {}) {
+function createHarness({ host = "example.com", systemIsDark = false, storedSettings = {}, tabURL = "", rootClassName = "", bodyClassName = "", metaColorScheme = null, trackObserver = false, knownSitesOverride = null } = {}) {
     const attributes = new Set();
     // Observed targets stand in for the real MutationObserver: the content
     // script attaches one per document target, and tests drive them directly.
@@ -30,6 +30,7 @@ function createHarness({ host = "example.com", systemIsDark = false, storedSetti
     const pageListeners = new Map();
     const savedSettings = [];
     const themeStates = [];
+    let observerCount = 0;
 
     const root = {
         className: rootClassName,
@@ -70,7 +71,7 @@ function createHarness({ host = "example.com", systemIsDark = false, storedSetti
         },
     };
 
-    const context = vm.createContext({
+    const globals = {
         URL,
         browser,
         console,
@@ -85,7 +86,7 @@ function createHarness({ host = "example.com", systemIsDark = false, storedSetti
                 ? { content: metaColorScheme }
                 : null,
         },
-        NightshiftKnownDarkSites: knownDarkSites,
+        NightshiftKnownDarkSites: knownSitesOverride ?? knownDarkSites,
         NightshiftManualDarkSites: manualDarkSites,
         NightshiftThemeDetector: themeDetector,
         NightshiftThemeEngine: {
@@ -102,7 +103,14 @@ function createHarness({ host = "example.com", systemIsDark = false, storedSetti
                 pageListeners.set(event, listener);
             },
         },
-    });
+    };
+    if (trackObserver) {
+        globals.MutationObserver = class {
+            observe() { observerCount += 1; }
+        };
+    }
+
+    const context = vm.createContext(globals);
 
     if (tabURL) browser.runtime = { sendMessage: async () => ({ disabledSites: [], ...storedSettings, tabHost: new URL(tabURL).host, tabURL }) };
 
@@ -113,6 +121,7 @@ function createHarness({ host = "example.com", systemIsDark = false, storedSetti
     return {
         isActive: () => attributes.has("data-nightshift-active"),
         hasGoogleDocsMarker: () => attributes.has("data-nightshift-google-docs"),
+        get observerCount() { return observerCount; },
         async settle() {
             await new Promise((resolve) => setImmediate(resolve));
         },
@@ -307,4 +316,19 @@ test("a theme marker added to the body after load stops the engine", async () =>
     harness.mutate(harness.body);
     await new Promise((resolve) => setTimeout(resolve, 500));
     assert.equal(harness.isActive(), false);
+});
+
+test("settings load evaluates active detector rules once per pass instead of twice", async () => {
+    let calls = 0;
+    const wrappedKnown = {
+        ...knownDarkSites,
+        activeRuleFor(location, doc) {
+            calls += 1;
+            return knownDarkSites.activeRuleFor(location, doc);
+        },
+    };
+    const harness = createHarness({ host: "www.youtube.com", storedSettings: { globalMode: "dark" }, knownSitesOverride: wrappedKnown });
+    const initialCalls = calls;
+    await harness.settle();
+    assert.equal(calls - initialCalls, 1);
 });

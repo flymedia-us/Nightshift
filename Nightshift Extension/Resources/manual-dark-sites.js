@@ -4,34 +4,27 @@
     // GENERATED DATA: run npm run generate:dark-sites after updating
     // Config/manual-dark-sites.config.
     const patterns = Object.freeze([
-    "drive.google.com",
-    "facebook.com",
-    "flymedia.us",
-    "github.com",
-    "macrumors.com",
-    "tasks.google.com",
-    "x.com",
-    "4khdhub.one",
-    "acermovies.fun",
     "app.clickup.com",
     "beta.keeweb.info",
     "bsky.app",
     "calendar.google.com",
     "chatgpt.com",
     "console.tailscale.com",
-    "cornellseven.com",
-    "en.wikipedia.org",
-    "fmhy.net",
+    "drive.google.com",
+    "facebook.com",
+    "flymedia.us",
+    "github.com",
     "grok.com",
     "grokipedia.com",
+    "instagram.com",
     "instapaper.com",
+    "macrumors.com",
     "photos.google.com",
     "robinhood.com",
+    "tasks.google.com",
     "teams.cloud.microsoft",
     "vault.bitwarden.com",
-    "www.facebook.com",
-    "www.instagram.com",
-    "www.samfriedman.art"
+    "x.com"
 ]);
     const api = Object.freeze({
         PATTERNS: patterns,

@@ -1316,34 +1316,27 @@
     "zyrenth.dev"
 ]);
     const MANUAL_DARK_SITE_PATTERNS = Object.freeze([
-    "drive.google.com",
-    "facebook.com",
-    "flymedia.us",
-    "github.com",
-    "macrumors.com",
-    "tasks.google.com",
-    "x.com",
-    "4khdhub.one",
-    "acermovies.fun",
     "app.clickup.com",
     "beta.keeweb.info",
     "bsky.app",
     "calendar.google.com",
     "chatgpt.com",
     "console.tailscale.com",
-    "cornellseven.com",
-    "en.wikipedia.org",
-    "fmhy.net",
+    "drive.google.com",
+    "facebook.com",
+    "flymedia.us",
+    "github.com",
     "grok.com",
     "grokipedia.com",
+    "instagram.com",
     "instapaper.com",
+    "macrumors.com",
     "photos.google.com",
     "robinhood.com",
+    "tasks.google.com",
     "teams.cloud.microsoft",
     "vault.bitwarden.com",
-    "www.facebook.com",
-    "www.instagram.com",
-    "www.samfriedman.art"
+    "x.com"
 ]);
     const DARK_SITE_PATTERNS = Object.freeze([
     "*.cases.gg",
@@ -2655,34 +2648,27 @@
     "ztdp.ca",
     "zunivers.zerator.com",
     "zyrenth.dev",
-    "drive.google.com",
-    "facebook.com",
-    "flymedia.us",
-    "github.com",
-    "macrumors.com",
-    "tasks.google.com",
-    "x.com",
-    "4khdhub.one",
-    "acermovies.fun",
     "app.clickup.com",
     "beta.keeweb.info",
     "bsky.app",
     "calendar.google.com",
     "chatgpt.com",
     "console.tailscale.com",
-    "cornellseven.com",
-    "en.wikipedia.org",
-    "fmhy.net",
+    "drive.google.com",
+    "facebook.com",
+    "flymedia.us",
+    "github.com",
     "grok.com",
     "grokipedia.com",
+    "instagram.com",
     "instapaper.com",
+    "macrumors.com",
     "photos.google.com",
     "robinhood.com",
+    "tasks.google.com",
     "teams.cloud.microsoft",
     "vault.bitwarden.com",
-    "www.facebook.com",
-    "www.instagram.com",
-    "www.samfriedman.art"
+    "x.com"
 ]);
     const ACTIVE_RULES = Object.freeze([
     {
@@ -4168,6 +4154,19 @@
         return staticSourceFor(host) === "Nightshift" || IMPORTED_DARK_SITE_PATTERNS.some((pattern) => patternMatches(pattern.split("/", 1)[0], host));
     }
 
+    function hasActiveRuleForHost(value) {
+        const { host } = locationParts(value);
+        return ACTIVE_RULES.some((rule) => rule.patterns.some((pattern) => hostMatches(host, pattern.split("/", 1)[0])));
+    }
+
+    function hasPathPatternForHost(value) {
+        const { host } = locationParts(value);
+        return IMPORTED_DARK_SITE_PATTERNS.some((pattern) => {
+            const separator = pattern.indexOf("/");
+            return separator !== -1 && hostMatches(host, pattern.slice(0, separator));
+        });
+    }
+
     const api = Object.freeze({
         ACTIVE_RULES,
         DARK_SITE_PATTERNS,
@@ -4177,7 +4176,9 @@
         RULES: ACTIVE_RULES,
         SYSTEM_THEME_PATTERNS,
         activeRuleFor,
+        hasActiveRuleForHost,
         hasKnownDarkAppearance,
+        hasPathPatternForHost,
         isDarkByDefaultHost: isDarkByDefaultSite,
         isDarkByDefaultSite,
         locationParts,

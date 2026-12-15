@@ -134,8 +134,8 @@ test('settings separate all four layers, export only public manual sites, and ha
   await expect(page.getByRole('textbox', { name: '公开的手动排除项' })).toBeFocused();
   await expect(page.getByRole('status')).toHaveText('请手动选中并复制上方的公开排除项。');
   await page.locator('#nightshift-registry summary').click();
-  await page.getByRole('searchbox', { name: '搜索 Nightshift 列表' }).fill('samfriedman');
-  await expect(page.locator('#nightshift-sites .site-name')).toHaveText(['www.samfriedman.art']);
+  await page.getByRole('searchbox', { name: '搜索 Nightshift 列表' }).fill('chatgpt');
+  await expect(page.locator('#nightshift-sites .site-name')).toHaveText(['chatgpt.com']);
   await page.locator('#dark-reader-registry summary').click();
   await page.getByRole('searchbox', { name: '搜索 Dark Reader 列表' }).fill('photopea');
   await expect(page.locator('#dark-reader-sites .site-name')).toHaveText(['photopea.com']);

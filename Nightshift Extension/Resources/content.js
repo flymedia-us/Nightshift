@@ -112,8 +112,11 @@
 
     function hasDetectedDarkAppearance() {
         if (isGoogleDocsHost()) return false;
-        if (registryDetectedDarkAppearance()) return true;
-        if (settings.nativeDetection === false) return false;
+        if (settings.nativeDetection === false || typeof detector?.assess !== "function") {
+            return registryDetectedDarkAppearance();
+        }
+        // assess() runs the registry tier itself, so the active rule is read
+        // once per pass instead of once here and again inside the assessment.
         return currentAssessment()?.nativeDark === true;
     }
 
@@ -122,12 +125,24 @@
             Boolean(knownDarkSites?.staticSourceFor(window.location)));
     }
 
-    function effectiveSettings() {
+    function evaluatePageExclusion() {
+        const host = policy.normalizeHost(window.location.host);
+        if (!host || isGoogleDocsHost() || settings.enabledSites.includes(host)) {
+            return { staticExcluded: false, detected: false };
+        }
+        const staticExcluded = hasStaticExclusion();
+        return {
+            staticExcluded,
+            detected: !staticExcluded && hasDetectedDarkAppearance(),
+        };
+    }
+
+    function effectiveSettings(pageExclusion = evaluatePageExclusion()) {
         const host = policy.normalizeHost(window.location.host);
         // Stored detections describe the last visit. Re-evaluate this page's
         // exact path and theme marker so stale caches cannot exclude light pages.
         const autoDisabledSites = settings.autoDisabledSites.filter((site) => site !== host && site !== GOOGLE_DOCS_HOST);
-        if (!host || isGoogleDocsHost() || settings.enabledSites.includes(host) || !(hasStaticExclusion() || hasDetectedDarkAppearance())) {
+        if (!host || isGoogleDocsHost() || settings.enabledSites.includes(host) || !(pageExclusion.staticExcluded || pageExclusion.detected)) {
             return { ...settings, autoDisabledSites };
         }
 
@@ -137,7 +152,7 @@
         };
     }
 
-    function applyTheme() {
+    function applyTheme(pageExclusion) {
         // <body> arrives after document_start on most pages; pick it up before
         // deciding so later theme markers on it are observed too.
         observeThemeTargets();
@@ -157,7 +172,7 @@
             } catch { /* Ignore an unavailable embedding tab URL. */ }
         }
         const active = !(tabHost !== policy.normalizeHost(window.location.host) && parentExcluded) &&
-            policy.shouldApply(effectiveSettings(), window.location.host, systemAppearance.matches);
+            policy.shouldApply(effectiveSettings(pageExclusion), window.location.host, systemAppearance.matches);
         root.toggleAttribute(ACTIVE_ATTRIBUTE, active);
         themeEngine.setActive(active);
     }
@@ -171,8 +186,11 @@
         unpersistedExclusion = null;
         stabilizer?.reset();
         stabilityRetries = 0;
-        applyTheme();
-        applyKnownDarkSiteExclusion();
+        if (document.readyState === "loading" || !policy.normalizeHost(window.location.host)) {
+            applyTheme();
+        } else {
+            applyKnownDarkSiteExclusion();
+        }
     }
 
     function handleStorageChange(changes, areaName) {
@@ -202,10 +220,11 @@
         const host = policy.normalizeHost(window.location.host);
         if (!settingsLoaded || document.readyState === "loading" || !host) return;
         assessmentDirty = true;
-        applyTheme();
+        const pageExclusion = evaluatePageExclusion();
+        applyTheme(pageExclusion);
         if (isSavingAutoExclusion) return;
-        const detected = !hasStaticExclusion() && !settings.enabledSites.includes(host) &&
-            hasDetectedDarkAppearance() && currentAssessment()?.provisional !== true;
+        const detected = !pageExclusion.staticExcluded && !settings.enabledSites.includes(host) &&
+            pageExclusion.detected && currentAssessment()?.provisional !== true;
         if (detected === settings.autoDisabledSites.includes(host)) return;
         if (unpersistedExclusion?.host === host && unpersistedExclusion.excluded === detected) return;
 

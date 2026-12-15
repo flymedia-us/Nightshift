@@ -20,7 +20,7 @@ Nightshift is a completely free, open-source Safari Web Extension for macOS that
 
 Official public distribution is exclusively through the **Mac App Store**. The source remains public, and developers can build Nightshift themselves. Historical private maintainer testing builds are separate from the official distribution channel.
 
-The current source/development version is **1.0.20 (35)**. The popup and settings page follow Nightshift’s selected appearance. Settings controls the global appearance and separates the four exclusion sources. The popup has a top-right settings icon and shows the domain for its website control. Public manual exclusions can be exported for explicit maintainer review and included in a future App Store update. The dynamic theme preserves background photos such as Gmail's theme image.
+The current source/development version is **1.0.21 (36)**. The popup and settings page follow Nightshift’s selected appearance. Settings controls the global appearance and separates the four exclusion sources. The popup has a top-right settings icon and shows the domain for its website control. Public manual exclusions can be exported for explicit maintainer review and included in a future App Store update. The dynamic theme preserves background photos such as Gmail's theme image.
 
 ## Appearance modes
 
