@@ -133,9 +133,9 @@ test("popup saves a new global mode", async () => {
     await harness.settle();
 
     assert.deepEqual(harness.savedSettings.at(-1), {
-        globalMode: "dark", disabledSites: [], autoDisabledSites: [], enabledSites: [],
+        globalMode: "dark", disabledSites: [], autoDisabledSites: [], enabledSites: [], nativeDetection: true,
     });
-    assert.equal(harness.status.textContent, "Saved");
+    assert.equal(harness.status.textContent, "已保存");
 });
 
 test("a slow active-tab lookup cannot undo a saved appearance change", async () => {
@@ -174,7 +174,7 @@ test("popup explains known-site exclusions and lets the user override one", asyn
     const harness = createHarness({ storedSettings: { globalMode: "dark", autoDisabledSites: ["example.com"] } });
     await harness.settle();
     assert.equal(harness.siteEnabledInput.checked, false);
-    assert.match(harness.siteDetail.textContent, /Auto-detected/);
+    assert.match(harness.siteDetail.textContent, /自动检测/);
 
     harness.siteEnabledInput.checked = true;
     harness.siteEnabledInput.dispatch("change");
@@ -186,7 +186,7 @@ test("popup excludes a registry site before its cached exclusion is saved", asyn
     const harness = createHarness({ tabURL: "https://drive.google.com/drive/my-drive" });
     await harness.settle();
     assert.equal(harness.siteEnabledInput.checked, false);
-    assert.match(harness.siteDetail.textContent, /Nightshift list/);
+    assert.match(harness.siteDetail.textContent, /Nightshift 列表/);
 });
 
 test("popup keeps Google Docs enabled even with a stale cached exclusion", async () => {
@@ -196,7 +196,7 @@ test("popup keeps Google Docs enabled even with a stale cached exclusion", async
     });
     await harness.settle();
     assert.equal(harness.siteEnabledInput.checked, true);
-    assert.equal(harness.siteDetail.textContent, "Google Docs custom rendering is enabled");
+    assert.equal(harness.siteDetail.textContent, "已启用 Google 文档专用渲染");
 });
 
 test("popup disables site controls on Safari-internal pages", async () => {
@@ -204,6 +204,6 @@ test("popup disables site controls on Safari-internal pages", async () => {
     await harness.settle();
 
     assert.equal(harness.siteEnabledInput.disabled, true);
-    assert.equal(harness.siteDomain.textContent, "No website available");
-    assert.match(harness.siteName.textContent, /isn't available/);
+    assert.equal(harness.siteDomain.textContent, "没有可访问的网站");
+    assert.match(harness.siteName.textContent, /不允许扩展访问/);
 });

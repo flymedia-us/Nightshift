@@ -69,6 +69,8 @@ targets:
         buildPhase: resources
       - path: Nightshift Extension/Resources/known-dark-sites.js
         buildPhase: resources
+      - path: Nightshift Extension/Resources/theme-detector.js
+        buildPhase: resources
       - path: Nightshift Extension/Resources/background.js
         buildPhase: resources
       - path: Nightshift Extension/Resources/content.js

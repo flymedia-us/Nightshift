@@ -31,11 +31,11 @@
         for (const input of modeInputs) {
             input.checked = input.value === settings.globalMode;
         }
-        siteDomain.textContent = currentHost || "No website available";
+        siteDomain.textContent = currentHost || "没有可访问的网站";
 
         if (currentHost === "") {
-            siteName.textContent = "This Safari page isn't available to extensions";
-            siteDetail.textContent = "Open a website to change its setting";
+            siteName.textContent = "此 Safari 页面不允许扩展访问";
+            siteDetail.textContent = "打开一个网站后可修改它的设置";
             siteEnabledInput.checked = false;
             siteEnabledInput.disabled = true;
             return;
@@ -46,8 +46,8 @@
         const isManuallyDisabled = settings.disabledSites.includes(currentHost);
         if (isGoogleDocs) {
             siteDetail.textContent = isManuallyDisabled
-                ? "Disabled for this website"
-                : "Google Docs custom rendering is enabled";
+                ? "已对此网站禁用"
+                : "已启用 Google 文档专用渲染";
             siteEnabledInput.disabled = false;
             siteEnabledInput.checked = !isManuallyDisabled;
             return;
@@ -62,10 +62,10 @@
         const automaticallyDisabled = !settings.enabledSites.includes(currentHost) &&
             (settings.autoDisabledSites.includes(currentHost) || Boolean(staticSource));
         siteDetail.textContent = isManuallyDisabled
-            ? "Manually excluded by you"
+            ? "你已手动排除"
             : automaticallyDisabled
-            ? staticSource ? `Excluded by the ${staticSource} list` : "Auto-detected: a known site theme marker was found"
-            : "Uses the global appearance setting";
+            ? staticSource ? `已被 ${staticSource} 列表排除` : "自动检测：发现已知的站点主题标记"
+            : "使用全局外观设置";
         siteEnabledInput.disabled = false;
         siteEnabledInput.checked = !policy.isSiteDisabled(settings, currentHost) && !automaticallyDisabled;
     }
@@ -73,7 +73,7 @@
     async function saveSettings(change) {
         settings = await settingsStore.update(change);
         render();
-        setStatus("Saved");
+        setStatus("已保存");
     }
 
     async function loadCurrentHost() {
@@ -89,7 +89,7 @@
             }
 
             saveSettings({ type: "setGlobalMode", mode: input.value })
-                .catch((error) => { render(); setStatus(`Couldn't save: ${error.message}`); });
+                .catch((error) => { render(); setStatus(`保存失败：${error.message}`); });
         });
     }
 
@@ -99,14 +99,14 @@
         }
 
         saveSettings({ type: "setSiteEnabled", host: currentHost, enabled: siteEnabledInput.checked })
-            .catch((error) => { render(); setStatus(`Couldn't save: ${error.message}`); });
+            .catch((error) => { render(); setStatus(`保存失败：${error.message}`); });
     });
 
     function openSettings() {
         // Safari can reuse an options tab belonging to another profile (or an
         // outdated extension origin). Create this profile's own settings tab.
         extensionAPI.tabs.create({ url: extensionAPI.runtime.getURL("options.html") })
-            .catch((error) => setStatus(`Couldn't open settings: ${error.message}`));
+            .catch((error) => setStatus(`无法打开设置：${error.message}`));
     }
     document.querySelector("#open-settings").addEventListener("click", openSettings);
 
@@ -123,6 +123,6 @@
     ])
         .catch((error) => {
             render();
-            setStatus(`Couldn't load settings: ${error.message}`);
+            setStatus(`无法读取设置：${error.message}`);
         });
 }());

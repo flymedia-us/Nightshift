@@ -60,3 +60,34 @@ test('an explicit enable bypasses the Nightshift master list without creating a 
   await expect(page.locator('html')).toHaveAttribute('data-nightshift-active', '');
   await expect.poll(() => page.evaluate(() => window.savedExclusions.length)).toBe(0);
 });
+
+test('a duplicated injection stands down instead of fighting the instance that owns the page', async ({ page }) => {
+  await install(page, 'https://example.com/');
+  await expect(page.locator('html')).toHaveAttribute('data-nightshift-active', '');
+
+  // Count every change of the marker from before the second copy starts.
+  await page.evaluate(() => {
+    window.__markerFlips = 0;
+    window.__markerObserver = new MutationObserver((records) => { window.__markerFlips += records.length; });
+    window.__markerObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-nightshift-active'] });
+  });
+
+  // Safari starts the same file twice per document when two copies of the
+  // extension are registered. The second copy can hold a stale, opposite view of
+  // the site; it must leave the document to the first one instead of removing
+  // the marker, which used to set off a 400ms toggle loop.
+  await page.evaluate(({ sources }) => {
+    let settings = { globalMode: 'dark', disabledSites: [], enabledSites: [], autoDisabledSites: ['example.com'] };
+    window.browser = {
+      storage: {
+        local: { async get() { return settings; }, async set(next) { settings = next; } },
+        onChanged: { addListener() {} },
+      },
+    };
+    for (const source of sources) (0, eval)(source);
+  }, { sources });
+
+  await page.waitForTimeout(900);
+  expect(await page.evaluate(() => window.__markerFlips)).toBe(0);
+  await expect(page.locator('html')).toHaveAttribute('data-nightshift-active', '');
+});

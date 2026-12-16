@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,32 +17,32 @@
             <img class="mark" src="icon-64.png" alt="">
             <div class="header-text">
                 <h1>Nightshift</h1>
-                <p id="site-name">Loading current website…</p>
+                <p id="site-name">正在读取当前网站…</p>
             </div>
-            <button id="open-settings" type="button" aria-label="Open Nightshift settings" title="Nightshift settings">
+            <button id="open-settings" type="button" aria-label="打开 Nightshift 设置" title="Nightshift 设置">
                 <span class="settings-symbol" aria-hidden="true"></span>
             </button>
         </header>
 
         <fieldset>
-            <legend>Appearance</legend>
+            <legend>外观</legend>
             <label>
                 <input type="radio" name="global-mode" value="light">
-                <span><strong>Always Light</strong><small>Leave websites unchanged</small></span>
+                <span><strong>始终浅色</strong><small>网站保持原样</small></span>
             </label>
             <label>
                 <input type="radio" name="global-mode" value="dark">
-                <span><strong>Always Dark</strong><small>Apply Nightshift at all times</small></span>
+                <span><strong>始终深色</strong><small>始终应用 Nightshift</small></span>
             </label>
             <label>
                 <input type="radio" name="global-mode" value="system">
-                <span><strong>System</strong><small>Follow your Mac's appearance</small></span>
+                <span><strong>跟随系统</strong><small>跟随 Mac 的外观设置</small></span>
             </label>
         </fieldset>
 
         <div class="site-control">
             <label for="site-enabled">
-                <span><strong>Enable on this website</strong><small id="site-domain">Loading website…</small><small id="site-detail">Uses the global appearance setting</small></span>
+                <span><strong>在此网站上启用</strong><small id="site-domain">正在读取网站…</small><small id="site-detail">使用全局外观设置</small></span>
                 <input id="site-enabled" type="checkbox">
             </label>
         </div>
