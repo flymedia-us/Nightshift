@@ -53,3 +53,14 @@ html[data-nightshift-active] {
         --darkreader-bg--_container-color: transparent !important;
     }
 }
+
+/* QQ Mail's login iframe paints the white padding around its QR code with
+   var(--bg_top_light). Dark Reader recolors that padding to the dark surface,
+   removing the quiet zone the QR image needs, so phone cameras cannot read it.
+   Anchor the variable back to white on the frame; the code image itself is
+   preserved either way. */
+@media screen {
+    html[data-nightshift-active] .scan-login-panel__qrcode {
+        --darkreader-bg--bg_top_light: #fff !important;
+    }
+}
