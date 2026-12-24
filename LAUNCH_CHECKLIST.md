@@ -42,7 +42,7 @@ See `docs/app-store-preparation-2026-10-27.md` and `docs/safari-storage-verifica
 - [x] App declares no non-exempt encryption; App Store upload accepted
 - [x] App Store Connect reports the developer as a trader for this app
 - [x] Free and Paid Apps agreements Active; business banking Active; existing tax setup present
-- [x] Publish the marketing, support, and privacy URLs from `flymedia-us/apps`
+- [x] Publish the marketing, support, and privacy URLs from `flymedia-us/website-apps`
 - [ ] Produce and upload the Mac screenshot set
 - [x] Universal 1.0.20 (35) archive, verified store export, successful upload/processing, and final build attached to the draft
 - [x] Prepare TestFlight build 35 and save build-specific testing notes; no invitations sent
