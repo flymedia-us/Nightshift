@@ -16,11 +16,11 @@ struct ContentView: View {
                 Text("Nightshift")
                     .font(.largeTitle.bold())
 
-                Text("Choose when websites use Nightshift from the Safari toolbar.")
+                Text("在 Safari 工具栏中随时决定网站是否使用 Nightshift 深色外观。")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
 
-                Text("Requires Safari 18.6 or later. Enable Nightshift in each Safari profile you use; appearance and website settings are saved separately in each profile.")
+                Text("需要 Safari 18.6 或更高版本。请在你使用的每个 Safari 配置中分别启用 Nightshift；外观偏好与网站设置都按配置单独保存。")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
@@ -28,14 +28,14 @@ struct ContentView: View {
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                Label("Always Light leaves websites unchanged.", systemImage: "sun.max")
-                Label("Always Dark applies Nightshift at all times.", systemImage: "moon")
-                Label("System follows your Mac's appearance.", systemImage: "circle.lefthalf.filled")
+                Label("“始终浅色”不改动网站外观。", systemImage: "sun.max")
+                Label("“始终深色”始终应用 Nightshift。", systemImage: "moon")
+                Label("“跟随系统”跟随 Mac 的外观设置。", systemImage: "circle.lefthalf.filled")
             }
             .font(.callout)
 
             Label(
-                "Website access is used only to apply the appearance you choose. Nightshift doesn't send your browsing data anywhere.",
+                "网站访问权限仅用于应用你选择的外观。Nightshift 不会把你的浏览数据发送到任何地方。",
                 systemImage: "hand.raised.fill"
             )
             .font(.footnote)
@@ -43,22 +43,22 @@ struct ContentView: View {
             .frame(maxWidth: 390, alignment: .leading)
 
             if Bundle.main.object(forInfoDictionaryKey: "NightshiftUnsignedBeta") as? Bool == true {
-                Text("After each Safari restart, enable Allow unsigned extensions in Safari Settings → Developer. If Nightshift is missing, run the registration repair included with this beta, then open extension settings below.")
+                Text("每次重启 Safari 后，请在 Safari 设置 → 开发者 中开启“允许未签名的扩展”。如果 Nightshift 没有出现，请运行本测试版附带的注册修复脚本，然后点击下方按钮打开扩展设置。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 390)
             }
 
-            Button("Open Safari Extension Settings") {
+            Button("打开 Safari 扩展设置") {
                 model.openSafariExtensionSettings()
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
         }
         .padding(36)
-        .alert("Couldn't Open Safari Settings", isPresented: $model.isShowingError) {
-            Button("OK", role: .cancel) {}
+        .alert("无法打开 Safari 设置", isPresented: $model.isShowingError) {
+            Button("好", role: .cancel) {}
         } message: {
             Text(model.errorMessage)
         }
@@ -70,7 +70,7 @@ private final class ExtensionSettingsModel: ObservableObject {
     private static let extensionIdentifier = "com.FlyMedia.Nightshift.Extension"
 
     @Published var isShowingError = false
-    @Published var errorMessage = "An unknown error occurred."
+    @Published var errorMessage = "发生未知错误。"
 
     func openSafariExtensionSettings() {
         SFSafariApplication.showPreferencesForExtension(withIdentifier: Self.extensionIdentifier) { [weak self] error in

@@ -1,5 +1,18 @@
 # Nightshift
 
+## 简介
+
+Nightshift 是 macOS Safari 的深色模式扩展。本仓库是原版 [unmade/Nightshift](https://github.com/unmade/Nightshift) 的现代化分支，保留 MIT 许可证与提交历史。相对原版修复的问题：
+
+- 整页反色改为保留图片像素的动态换肤：照片与渐变背景不再被翻转
+- 修复 Google 文档与表格的文字、单元格对比度
+- 新增站点自带深色主题的自动识别，包含页面加载后才切换主题的情况
+- 排除名单拆成四类来源，每个 Safari 描述文件独立保存设置
+- 修复百度首页搜索框的白色外框与黑白高频闪烁
+- 修复哔哩哔哩评论区「点击查看」折叠回复按钮在深色模式下不可见的问题
+- 修复 QQ 邮箱登录页二维码在深色模式下缺少白色静区、导致手机无法识别的问题
+- 扩展、原生 App 与辅助脚本全量简体中文化
+
 Nightshift is a completely free, open-source Safari Web Extension for macOS that gives websites a dark appearance. There are no ads, accounts, subscriptions, trials, or in-app purchases. This Fly Media edition modernizes the original [unmade/Nightshift](https://github.com/unmade/Nightshift) project while retaining its MIT license and commit history.
 
 - Product page: <https://apps.flymedia.us/nightshift/>
@@ -19,7 +32,7 @@ The current source/development version is **1.0.21 (36)**. The popup and setting
 
 Nightshift can also be disabled for individual sites from its Safari toolbar popup. Mode and site changes update open tabs immediately within a profile. Preferences and manual exclusions persist in Safari’s `browser.storage.local` across restarts. Each Safari profile has its own independent settings. Enable Nightshift and grant website access separately in each Safari profile.
 
-When active, Nightshift excludes sites listed in its repo-owned compatibility registry, generated from the vendored Dark Reader snapshot plus the developer-maintained `Config/manual-dark-sites.config` additions. It does not infer native dark mode from arbitrary rendered colors, `color-scheme`, media rules, or controls. You can re-enable any listed site from the toolbar popup.
+When active, Nightshift excludes sites listed in its repo-owned compatibility registry, generated from the vendored Dark Reader snapshot plus the developer-maintained `Config/manual-dark-sites.config` additions. Sites outside those lists are also left alone when the page declares a dark theme in its markup, matches the registry's detector hints, or renders a layout where at least 85 % of sampled surfaces are dark; media elements are skipped and one light surface makes the page mixed rather than dark. See [native dark-theme detection](docs/native-dark-detection.md). You can re-enable any listed site from the toolbar popup.
 
 Click the **settings icon** at the top right of Nightshift's toolbar popup to manage exclusions. The same settings page separates your manual exclusions, auto-detected exclusions, Nightshift's bundled list, and Dark Reader's bundled list. Bundled lists are searchable and read-only. You can enable a false-positive detection, override a bundled exclusion from the toolbar, or restore automatic rules. Manual exclusions always win.
 
@@ -28,7 +41,7 @@ The maintainer's personal MacBook can export its public manual exclusions for ex
 ## Architecture
 
 - A bundled, pinned Dark Reader dynamic engine recolors CSS surfaces, text, and borders without page inversion. Background images and ordinary media keep their pixels. A host-scoped screen-only filter gives Google Docs text and Google Sheets cells light-on-gray contrast. Only the editor drawing tiles are filtered; graphics painted into those tiles share the treatment. Saved formatting, separate images, and other canvases are unchanged; the canvas filters apply only on screen. Sheets editing ink and color swatches are preserved because Sheets reads them back into saved formatting.
-- A Manifest V3 Safari Web Extension implements the toolbar popup, saved preferences, per-site policy, and page styling.
+- A Manifest V3 Safari Web Extension implements the toolbar popup, saved preferences, per-site policy, and page styling. Safari starts the content script once per registered copy of the extension, so two copies of the same bundle id produce two instances in one document. The first instance claims the document with a flag in its content world and a duplicate exits before touching the page, which keeps two settings snapshots from toggling one page's theme against each other.
 - A small SwiftUI container app explains the extension and opens Safari's extension settings.
 - Safari’s `browser.storage.local` is the only preference store. The profile’s background worker serializes individual changes to avoid lost updates from concurrent tabs. Standard storage events update the popup, settings, and pages in that profile. There is no native preference bridge, cross-profile sync, polling, or retry journal. Existing Safari preference keys are retained on upgrade.
 - Native dark-site registries regenerate during every Xcode build, and tests verify that the shipped lists match the imported and manually maintained source files.

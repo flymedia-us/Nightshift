@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Nightshift Settings</title>
+    <title>Nightshift 设置</title>
     <link rel="stylesheet" href="options.css">
     <script src="theme-policy.js" defer></script>
     <script src="settings-store.js" defer></script>
@@ -17,83 +17,83 @@
         <header>
             <img src="icon-64.png" alt="" width="40" height="40">
             <div>
-                <h1>Nightshift Settings</h1>
+                <h1>Nightshift 设置</h1>
             </div>
         </header>
 
         <section aria-labelledby="appearance-title">
-            <h2 id="appearance-title">Appearance</h2>
-            <p class="intro">Choose when Nightshift darkens websites.</p>
-            <fieldset class="mode-options" aria-label="Nightshift appearance">
+            <h2 id="appearance-title">外观</h2>
+            <p class="intro">选择 Nightshift 何时为网站应用深色外观。</p>
+            <fieldset class="mode-options" aria-label="Nightshift 外观">
                 <label>
                     <input type="radio" name="global-mode" value="light">
-                    <span><strong>Always Light</strong><small>Leave websites unchanged</small></span>
+                    <span><strong>始终浅色</strong><small>网站保持原样</small></span>
                 </label>
                 <label>
                     <input type="radio" name="global-mode" value="dark">
-                    <span><strong>Always Dark</strong><small>Apply Nightshift at all times</small></span>
+                    <span><strong>始终深色</strong><small>始终应用 Nightshift</small></span>
                 </label>
                 <label>
                     <input type="radio" name="global-mode" value="system">
-                    <span><strong>System</strong><small>Follow your Mac's appearance</small></span>
+                    <span><strong>跟随系统</strong><small>跟随 Mac 的外观设置</small></span>
                 </label>
             </fieldset>
             <p id="appearance-status" aria-live="polite"></p>
         </section>
 
         <section class="exclusion-settings" aria-labelledby="website-settings-title">
-            <h2 id="website-settings-title">Excluded websites</h2>
+            <h2 id="website-settings-title">已排除的网站</h2>
 
             <section aria-labelledby="excluded-sites-title">
-                <h3 id="excluded-sites-title">Your manual exclusions</h3>
-                <p class="intro">Websites you exclude here or from the toolbar. These preferences are saved in this Safari profile. Manual exclusions take priority over every automatic rule.</p>
+                <h3 id="excluded-sites-title">我的手动排除</h3>
+                <p class="intro">你在此处或工具栏中排除的网站。这些偏好保存在当前 Safari 配置中，手动排除优先于所有自动规则。</p>
                 <form id="add-excluded-site">
-                    <label for="excluded-site-host">Website address</label>
+                    <label for="excluded-site-host">网站地址</label>
                     <div class="input-row">
                         <input id="excluded-site-host" name="host" type="text" inputmode="url" placeholder="example.com" autocomplete="off">
-                        <button type="submit">Exclude website</button>
+                        <button type="submit">排除网站</button>
                     </div>
                 </form>
                 <p id="form-status" role="status" aria-live="polite"></p>
                 <ul id="excluded-sites" class="site-list" aria-live="polite"></ul>
                 <details id="export-section">
-                    <summary>Export manual exclusions</summary>
-                    <p class="intro">Only public domains from your manual list are included. Local addresses, IP addresses, and automatic exclusions are omitted. Nothing is sent automatically.</p>
-                    <label for="exclusion-export">Public manual exclusions</label>
+                    <summary>导出手动排除</summary>
+                    <p class="intro">仅包含手动列表中的公开域名。本地地址、IP 地址和自动排除不会包含在内，也不会自动发送任何内容。</p>
+                    <label for="exclusion-export">公开的手动排除项</label>
                     <textarea id="exclusion-export" readonly rows="5" spellcheck="false"></textarea>
-                    <button id="copy-exclusions" class="secondary" type="button">Copy public exclusions</button>
+                    <button id="copy-exclusions" class="secondary" type="button">复制公开排除项</button>
                 </details>
                 <details id="enabled-overrides">
-                    <summary>Websites you explicitly enabled <span id="override-count"></span></summary>
-                    <p class="intro">These websites bypass bundled lists and auto-detection. You can return them to automatic rules.</p>
+                    <summary>你明确启用的网站 <span id="override-count"></span></summary>
+                    <p class="intro">这些网站会跳过内置列表和自动检测，你也可以让它们重新遵循自动规则。</p>
                     <ul id="enabled-sites" class="site-list"></ul>
                 </details>
             </section>
 
             <section aria-labelledby="detected-sites-title">
-                <h3 id="detected-sites-title">Auto-detected exclusions <span id="detected-count"></span></h3>
-                <p class="intro">A known, site-specific dark-theme marker was found on your last visit. Nightshift checks it again on each page; it never guesses from background colors or images. Override an exclusion here if detection was incorrect.</p>
+                <h3 id="detected-sites-title">自动检测的排除 <span id="detected-count"></span></h3>
+                <p class="intro">上次访问时发现了已知的站点专属深色主题标记。Nightshift 会在每次打开页面时重新检查，不会根据背景色或图片猜测。如果检测有误，可在此处取消该排除。</p>
                 <ul id="detected-sites" class="site-list" aria-live="polite"></ul>
             </section>
 
             <section aria-labelledby="nightshift-sites-title">
-                <h3 id="nightshift-sites-title">Nightshift exclusion list</h3>
-                <p class="intro">Compatibility exclusions reviewed by Nightshift’s maintainer and bundled with updates. Your manual exclusions are independent of this list.</p>
+                <h3 id="nightshift-sites-title">Nightshift 排除列表</h3>
+                <p class="intro">由 Nightshift 维护者审阅、随版本更新内置的兼容性排除项。你的手动排除与此列表相互独立。</p>
                 <details id="nightshift-registry">
-                    <summary>Browse Nightshift list <span id="nightshift-count"></span></summary>
-                    <label for="nightshift-search">Search Nightshift list</label>
-                    <input id="nightshift-search" type="search" placeholder="Filter by domain">
+                    <summary>浏览 Nightshift 列表 <span id="nightshift-count"></span></summary>
+                    <label for="nightshift-search">搜索 Nightshift 列表</label>
+                    <input id="nightshift-search" type="search" placeholder="按域名筛选">
                     <ul id="nightshift-sites" class="site-list registry-list"></ul>
                 </details>
             </section>
 
             <section aria-labelledby="dark-reader-sites-title">
-                <h3 id="dark-reader-sites-title">Dark Reader exclusion list</h3>
-                <p class="intro">The upstream compatibility list bundled with Nightshift. Patterns may include subdomains or specific paths. Bundled lists are read-only; use the toolbar to enable Nightshift on an individual website.</p>
+                <h3 id="dark-reader-sites-title">Dark Reader 排除列表</h3>
+                <p class="intro">Nightshift 内置的上游兼容性列表，规则可能包含子域名或特定路径。内置列表只读；如要在单个网站启用 Nightshift，请使用工具栏。</p>
                 <details id="dark-reader-registry">
-                    <summary>Browse Dark Reader list <span id="dark-reader-count"></span></summary>
-                    <label for="dark-reader-search">Search Dark Reader list</label>
-                    <input id="dark-reader-search" type="search" placeholder="Filter by domain or path">
+                    <summary>浏览 Dark Reader 列表 <span id="dark-reader-count"></span></summary>
+                    <label for="dark-reader-search">搜索 Dark Reader 列表</label>
+                    <input id="dark-reader-search" type="search" placeholder="按域名或路径筛选">
                     <ul id="dark-reader-sites" class="site-list registry-list"></ul>
                 </details>
             </section>

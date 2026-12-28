@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		1332607EC1FA4A98854E79E2 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 1529CB9B58ED576899A9BB7F /* manifest.json */; };
 		28EA4EAE2A379803310A7EF7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9CF00613BE4E48B32A1A2AEE /* Assets.xcassets */; };
+		2D759AA1625F097C44E3F7EA /* theme-detector.js in Resources */ = {isa = PBXBuildFile; fileRef = 53768BCC1AB095DF6799FD0F /* theme-detector.js */; };
 		3B1762ECC496BDE5AF29B385 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = CF939B46A33A6980CAB1E815 /* popup.html */; };
 		3B8C0B0438B7C315697AD40D /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66BEDB290CDE1CC4E45B61AC /* SafariWebExtensionHandler.swift */; };
 		3DE96DD59584D772573D2DB4 /* Nightshift Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EAF70B3FABBD4982B579ABFA /* Nightshift Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -85,6 +86,7 @@
 		36A9B6559B8B27E662C52060 /* options.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = options.html; sourceTree = "<group>"; };
 		39E73A4CE1908C0B9E39534F /* NightshiftApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightshiftApp.swift; sourceTree = "<group>"; };
 		41B4565DBA2DB83B8B0C6913 /* popup.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = popup.css; sourceTree = "<group>"; };
+		53768BCC1AB095DF6799FD0F /* theme-detector.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "theme-detector.js"; sourceTree = "<group>"; };
 		643324892784B73BBB3C5065 /* icon-512.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-512.png"; sourceTree = "<group>"; };
 		66BEDB290CDE1CC4E45B61AC /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
 		69B396CD818725483FF07B9B /* manual-dark-sites.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "manual-dark-sites.js"; sourceTree = "<group>"; };
@@ -135,6 +137,7 @@
 				85CCC1941A0D2278B9B96B3C /* popup.js */,
 				1E1B8F920A952308C4887F8F /* settings-gear-fill.png */,
 				1975F2761E81E7373D00A779 /* settings-store.js */,
+				53768BCC1AB095DF6799FD0F /* theme-detector.js */,
 				CB725C907DFD0152279A8F0C /* theme-engine.js */,
 				32C396469B4C47CAAC08EBBF /* theme-policy.js */,
 				2A9D1D99543F3A09359D7429 /* toolbar-16.png */,
@@ -312,6 +315,7 @@
 				6DC31C394727AE2AF8209B36 /* popup.js in Resources */,
 				48791B28B48326B6E27721E1 /* settings-gear-fill.png in Resources */,
 				EBA644390F91EFC7A8B32A9F /* settings-store.js in Resources */,
+				2D759AA1625F097C44E3F7EA /* theme-detector.js in Resources */,
 				93FF44F196BCE108978025A0 /* theme-engine.js in Resources */,
 				436FBA54D662E57A1D145032 /* theme-policy.js in Resources */,
 				9AE414C67637E9CEFF453E22 /* toolbar-16.png in Resources */,

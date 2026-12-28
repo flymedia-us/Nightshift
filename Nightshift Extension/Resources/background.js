@@ -12,11 +12,11 @@
         const timeoutID = setTimeout(() => controller.abort(), 10000);
         try {
             const url = new URL(value);
-            if (!["http:", "https:"].includes(url.protocol)) throw new Error("Unsupported stylesheet URL.");
+            if (!["http:", "https:"].includes(url.protocol)) throw new Error("不支持的样式表地址。");
             const response = await fetch(url.href, { credentials: "omit", signal: controller.signal });
-            if (!response.ok) throw new Error(`Stylesheet request failed (${response.status}).`);
+            if (!response.ok) throw new Error(`样式表请求失败（${response.status}）。`);
             if (!/^(text\/(css|plain)|application\/x-css)(;|$)/i.test(response.headers.get("Content-Type") ?? "")) {
-                throw new Error("The resource is not a CSS stylesheet.");
+                throw new Error("该资源不是 CSS 样式表。");
             }
             return { css: await response.text() };
         } catch (error) {

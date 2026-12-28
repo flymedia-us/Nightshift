@@ -15,7 +15,7 @@
 
     function setStatus(message, target = status) { target.textContent = message; }
 
-    function save(change, message = "Saved", target = status) {
+    function save(change, message = "已保存", target = status) {
         return settingsStore.update(change).then((savedSettings) => {
             settings = savedSettings;
             render();
@@ -24,7 +24,7 @@
     }
 
     function remove(host) {
-        save({ type: "removeExcludedSite", host }, "Website removed").catch((error) => setStatus(`Couldn't save: ${error.message}`));
+        save({ type: "removeExcludedSite", host }, "已移除网站").catch((error) => setStatus(`保存失败：${error.message}`));
     }
 
     function renderSites(selector, sites, emptyText, action) {
@@ -64,20 +64,20 @@
         document.documentElement.style.colorScheme = settings.globalMode === policy.MODES.SYSTEM
             ? "light dark" : settings.globalMode === policy.MODES.DARK ? "dark" : "light";
         for (const input of modeInputs) input.checked = input.value === settings.globalMode;
-        renderSites("#excluded-sites", settings.disabledSites, "No manual exclusions", {
-            label: "Remove", description: (host) => `Remove ${host} from excluded websites`, run: remove,
+        renderSites("#excluded-sites", settings.disabledSites, "没有手动排除", {
+            label: "移除", description: (host) => `从排除列表中移除 ${host}`, run: remove,
         });
         const detected = settings.autoDisabledSites.filter((host) => host !== "docs.google.com" &&
             !settings.disabledSites.includes(host) && !settings.enabledSites.includes(host) && !registry.isRegistryHost(host));
         document.querySelector("#detected-count").textContent = `(${detected.length})`;
-        renderSites("#detected-sites", detected, "No auto-detected exclusions", {
-            label: "Override", description: (host) => `Override exclusion for ${host}`, className: "quiet", run: remove,
+        renderSites("#detected-sites", detected, "没有自动检测到的排除", {
+            label: "取消排除", description: (host) => `取消对 ${host} 的排除`, className: "quiet", run: remove,
         });
         document.querySelector("#override-count").textContent = `(${settings.enabledSites.length})`;
-        renderSites("#enabled-sites", settings.enabledSites, "No enabled overrides", {
-            label: "Use automatic rules", description: (host) => `Use automatic rules for ${host}`,
-            run: (host) => save({ type: "resetSiteOverride", host }, "Automatic rules restored")
-                .catch((error) => setStatus(`Couldn't save: ${error.message}`)),
+        renderSites("#enabled-sites", settings.enabledSites, "没有单独启用的网站", {
+            label: "恢复自动规则", description: (host) => `让 ${host} 恢复自动规则`,
+            run: (host) => save({ type: "resetSiteOverride", host }, "已恢复自动规则")
+                .catch((error) => setStatus(`保存失败：${error.message}`)),
         });
         document.querySelector("#exclusion-export").value = exporter.publicManualSites(settings).join("\n");
     }
@@ -87,7 +87,7 @@
         const details = document.querySelector(`#${prefix}-registry`);
         const search = document.querySelector(`#${prefix}-search`);
         document.querySelector(`#${prefix}-count`).textContent = `(${sorted.length})`;
-        const refresh = () => renderSites(`#${prefix}-sites`, sorted.filter((host) => host.includes(search.value.trim().toLowerCase())), "No matching entries");
+        const refresh = () => renderSites(`#${prefix}-sites`, sorted.filter((host) => host.includes(search.value.trim().toLowerCase())), "没有匹配的条目");
         details.addEventListener("toggle", () => { if (details.open) refresh(); });
         search.addEventListener("input", refresh);
     }
@@ -97,10 +97,10 @@
     for (const input of modeInputs) {
         input.addEventListener("change", () => {
             if (!input.checked) return;
-            save({ type: "setGlobalMode", mode: input.value }, "Saved", appearanceStatus)
+            save({ type: "setGlobalMode", mode: input.value }, "已保存", appearanceStatus)
                 .catch((error) => {
                     for (const mode of modeInputs) mode.checked = mode.value === settings.globalMode;
-                    setStatus(`Couldn't save: ${error.message}`, appearanceStatus);
+                    setStatus(`保存失败：${error.message}`, appearanceStatus);
                 });
         });
     }
@@ -109,11 +109,11 @@
         const output = document.querySelector("#exclusion-export");
         try {
             await navigator.clipboard.writeText(output.value);
-            setStatus("Public manual exclusions copied. Nothing was submitted.");
+            setStatus("已复制公开排除项，未提交任何内容。");
         } catch {
             output.focus();
             output.select();
-            setStatus("Select and copy the public exclusions above.");
+            setStatus("请手动选中并复制上方的公开排除项。");
         }
     });
 
@@ -121,14 +121,14 @@
         event.preventDefault();
         const host = policy.normalizeHost(hostInput.value);
         if (!host) {
-            setStatus("Enter a valid website address");
+            setStatus("请输入有效的网站地址");
             hostInput.focus();
             return;
         }
         const entered = hostInput.value;
-        save({ type: "setSiteEnabled", host, enabled: false }, "Website excluded")
+        save({ type: "setSiteEnabled", host, enabled: false }, "已排除该网站")
             .then(() => { if (hostInput.value === entered) hostInput.value = ""; })
-            .catch((error) => setStatus(`Couldn't save: ${error.message}`));
+            .catch((error) => setStatus(`保存失败：${error.message}`));
     });
 
     settingsStore.load()
@@ -136,7 +136,7 @@
             settings = policy.normalizeSettings(storedSettings);
             render();
         })
-        .catch((error) => setStatus(`Couldn't load settings: ${error.message}`));
+        .catch((error) => setStatus(`无法读取设置：${error.message}`));
 
     extensionAPI.storage.onChanged.addListener((changes, areaName) => {
         if (areaName !== "local") return;

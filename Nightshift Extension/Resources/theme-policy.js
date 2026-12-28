@@ -12,6 +12,9 @@
         disabledSites: Object.freeze([]),
         autoDisabledSites: Object.freeze([]),
         enabledSites: Object.freeze([]),
+        // Respect a page's own dark theme instead of trusting only the bundled
+        // registry. Defaults on; a user or a rollback can turn it off per profile.
+        nativeDetection: true,
     });
 
     function normalizeMode(value) {
@@ -53,6 +56,9 @@
             disabledSites: normalizeDisabledSites(candidate.disabledSites),
             autoDisabledSites: normalizeDisabledSites(candidate.autoDisabledSites),
             enabledSites: normalizeDisabledSites(candidate.enabledSites),
+            // An upgrade must not silently disable detection for profiles saved
+            // before the key existed, so only an explicit false turns it off.
+            nativeDetection: candidate.nativeDetection !== false,
         };
     }
 
@@ -70,6 +76,10 @@
         const settings = normalizeSettings(value);
         if (change?.type === "setGlobalMode") {
             settings.globalMode = normalizeMode(change.mode);
+            return settings;
+        }
+        if (change?.type === "setNativeDetection") {
+            settings.nativeDetection = change.enabled !== false;
             return settings;
         }
         const host = normalizeHost(change?.host);

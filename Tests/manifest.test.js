@@ -19,7 +19,7 @@ test("manifest declares the expected Safari Web Extension entry points", () => {
     assert.equal(manifest.background.service_worker, "background.js");
     assert.equal(manifest.content_scripts[0].all_frames, true);
     assert.deepEqual(manifest.host_permissions.sort(), ["http://*/*", "https://*/*"]);
-    assert.deepEqual(manifest.content_scripts[0].js, ["theme-policy.js", "settings-store.js", "manual-dark-sites.js", "known-dark-sites.js", "darkreader.js", "theme-engine.js", "content.js"]);
+    assert.deepEqual(manifest.content_scripts[0].js, ["theme-policy.js", "settings-store.js", "manual-dark-sites.js", "known-dark-sites.js", "theme-detector.js", "darkreader.js", "theme-engine.js", "content.js"]);
 });
 
 test("every local resource referenced by the manifest exists", () => {

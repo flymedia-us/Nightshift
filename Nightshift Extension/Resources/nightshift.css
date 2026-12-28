@@ -16,3 +16,51 @@ html[data-nightshift-active] {
         filter: invert(1) hue-rotate(180deg) contrast(0.74) !important;
     }
 }
+
+/* Baidu's home AI search box paints its frame with a solid white
+   linear-gradient. The image-preserving engine leaves background-image
+   gradients untouched, which left a white ring around the recolored input.
+   Recolor that synthetic gradient to the dark surface and keep the colored
+   border gradient so the box matches the rest of the page. */
+@media screen {
+    /* Baidu's own scripts re-declare the page theme while it paints, so the
+       extension's active marker can drop out for a frame. The engine marker is
+       written only while the engine is applied, so either one may anchor this
+       rule; without that the box alternated white/black several times a second. */
+    html[data-nightshift-active] #chat-input-main .chat-input-wrapper,
+    html[data-darkreader-scheme="dark"] #chat-input-main .chat-input-wrapper {
+        background-image: linear-gradient(#202124, #202124) !important;
+    }
+
+    html[data-nightshift-active] #chat-input-main .chat-input-wrapper-border,
+    html[data-darkreader-scheme="dark"] #chat-input-main .chat-input-wrapper-border {
+        background-image:
+            linear-gradient(#202124, #202124),
+            linear-gradient(160deg, #3377fe, #4c6fff, #8370ff, #ba59ff) !important;
+    }
+}
+
+/* Bilibili's comment controls (sort tabs and the "点击查看" buttons that expand
+   folded replies) are bili-text-button elements. Their shadow button paints
+   ::before with background-color: var(--_container-color); the component leaves
+   that property unset, so the layer is transparent. Dark Reader rewrites the
+   declaration as var(--darkreader-bg--_container-color, ...#202124) and the
+   opaque fallback then covers the label, hiding "点击查看". Anchor Dark
+   Reader's variable on the comment host, which inherits through its shadow
+   trees, so the fallback never paints. */
+@media screen {
+    html[data-nightshift-active] bili-comments {
+        --darkreader-bg--_container-color: transparent !important;
+    }
+}
+
+/* QQ Mail's login iframe paints the white padding around its QR code with
+   var(--bg_top_light). Dark Reader recolors that padding to the dark surface,
+   removing the quiet zone the QR image needs, so phone cameras cannot read it.
+   Anchor the variable back to white on the frame; the code image itself is
+   preserved either way. */
+@media screen {
+    html[data-nightshift-active] .scan-login-panel__qrcode {
+        --darkreader-bg--bg_top_light: #fff !important;
+    }
+}
